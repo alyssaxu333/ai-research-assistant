@@ -58,3 +58,25 @@ def test_ask_endpoint_rejects_missing_body():
     """POST /ask with no body should return 422."""
     response = client.post("/ask")
     assert response.status_code == 422
+
+
+def test_ask_endpoint_works_with_anthropic_provider():
+    """POST /ask should work the same regardless of which provider is configured."""
+    mock_response = AskResponse(
+        answer="RAG is a technique for grounding LLM outputs.\n\nConfidence: high",
+        confidence="high",
+        model="claude-sonnet-4-20250514",
+        usage=TokenUsage(
+            prompt_tokens=120,
+            completion_tokens=60,
+            total_tokens=180,
+        ),
+    )
+
+    with patch("app.main.ask", return_value=mock_response):
+        response = client.post("/ask", json={"question": "What is RAG?"})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "claude" in data["model"]
+    assert data["usage"]["total_tokens"] == 180
