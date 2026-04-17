@@ -38,3 +38,11 @@ class AskResponse(BaseModel):
     confidence: str = Field(description="Confidence level: high, medium, or low.")
     model: str = Field(description="Which LLM model generated this answer.")
     usage: TokenUsage = Field(description="Token usage for this request.")
+
+
+class IngestResponse(BaseModel):
+    """What the /ingest endpoint returns after indexing documents."""
+
+    documents: int = Field(description="Number of documents loaded.")
+    chunks: int = Field(description="Number of chunks created.")
+    strategy: str = Field(description="Chunking strategy used.")

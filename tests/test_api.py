@@ -18,7 +18,9 @@ def test_health_check():
     """GET /health should return OK."""
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    data = response.json()
+    assert data["status"] == "ok"
+    assert "indexed_chunks" in data
 
 
 def test_ask_endpoint_returns_structured_response():

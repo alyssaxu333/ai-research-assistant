@@ -4,35 +4,31 @@ AI-powered research assistant that answers technical questions with structured, 
 
 ## What it does
 
-Send a question, get back a structured answer with confidence level and token usage tracking.
+Two modes of answering questions:
+
+1. Direct LLM mode - sends your question to the LLM (fast, but relies on training data)
+2. RAG mode - finds relevant documents first, then answers based on those sources (grounded, with citations)
+
+### RAG mode example
 
 ```bash
-curl -X POST http://localhost:8000/ask \
+# Step 1: index your documents
+curl -X POST "http://localhost:8000/ingest?strategy=semantic"
+
+# Step 2: ask a question with RAG
+curl -X POST "http://localhost:8000/ask?use_rag=true" \
   -H "Content-Type: application/json" \
   -d '{"question": "What is RAG in AI?"}'
 ```
 
-Response:
-
-```json
-{
-  "answer": "RAG stands for Retrieval-Augmented Generation...",
-  "confidence": "high",
-  "model": "gpt-4o-mini",
-  "usage": {
-    "prompt_tokens": 150,
-    "completion_tokens": 80,
-    "total_tokens": 230
-  }
-}
-```
+Response includes the answer grounded in your documents, source citations, confidence level, and token usage.
 
 ## Quick start
 
 1. Clone and install:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ai-research-assistant.git
+git clone https://github.com/alyssaxu333/ai-research-assistant.git
 cd ai-research-assistant
 python3.13 -m venv .venv
 source .venv/bin/activate
@@ -64,16 +60,18 @@ pytest -v
 
 ```
 app/
-  main.py      - FastAPI app and endpoints
-  llm.py       - OpenAI API client
-  models.py    - Request/response data models
-  prompts.py   - Prompt templates and few-shot examples
-  config.py    - Settings loaded from .env
-tests/
-  test_api.py      - API endpoint tests
-  test_llm.py      - LLM client tests
-  test_models.py   - Data model tests
-  test_prompts.py  - Prompt building tests
+  main.py          - FastAPI app and endpoints (/ask, /ingest, /health)
+  llm.py           - LLM API client (OpenAI and Anthropic)
+  models.py        - Request/response data models
+  prompts.py       - Prompt templates and few-shot examples
+  config.py        - Settings loaded from .env
+  rag/
+    loader.py      - Document loading (markdown, PDF)
+    chunker.py     - Text chunking (fixed-size and semantic)
+    vectorstore.py - FAISS vector store for similarity search
+    pipeline.py    - RAG pipeline tying it all together
+docs/              - Sample documents to search over
+tests/             - 35 tests covering all components
 ```
 
 ## Roadmap
@@ -81,16 +79,16 @@ tests/
 This project is built in phases, each adding a key AI engineering skill:
 
 - [x] Phase 1: LLM API integration, structured output, prompt engineering, CI/CD
-- [ ] Phase 2: RAG pipeline (document ingestion, vector search, hybrid retrieval, reranking)
+- [x] Phase 2: RAG pipeline (document ingestion, chunking, FAISS vector search)
 - [ ] Phase 3: Evaluation harness (golden dataset, LLM-as-judge, retrieval metrics)
 - [ ] Phase 4: Agent with tool use (multi-step research, guardrails, trace logging)
 - [ ] Phase 5: Production deployment (Docker, monitoring, cost optimization, model routing)
 
 ## Skills covered
 
-- Python, FastAPI
-- OpenAI API, structured output
+- Python, FastAPI, Pydantic
+- OpenAI API (chat completions + embeddings)
 - Prompt engineering, few-shot examples
-- Pydantic data validation
-- Unit testing with pytest
+- RAG: document ingestion, chunking strategies, vector search with FAISS
+- Unit testing with pytest (35 tests)
 - GitHub Actions CI
